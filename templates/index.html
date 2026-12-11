@@ -77,7 +77,7 @@
       <div class="image-gallery scan-results">
         {% for result in results %}
         <figure class="scan-result">
-          <img src="{{ result.image_url }}" alt="Scanned photo: {{ result.filename }}">
+          <img src="{{ result.image_data_url }}" alt="Scanned photo: {{ result.filename }}">
           <figcaption>
             <strong>{{ result.label }}</strong><br>
             <span>{{ result.filename }}</span><br>

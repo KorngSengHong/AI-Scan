@@ -1,3 +1,4 @@
+import base64
 import os
 import uuid
 import json
@@ -91,12 +92,20 @@ def index():
                 file.save(path)
                 try:
                     label, confidence = predict_image(path)
+                    with open(path, "rb") as image_file:
+                        image_data = base64.b64encode(image_file.read()).decode("ascii")
+                    image_type = {
+                        "jpg": "image/jpeg",
+                        "jpeg": "image/jpeg",
+                        "png": "image/png",
+                        "webp": "image/webp"
+                    }[ext]
                     save_prediction(filename, label, confidence)
                     results.append({
                         "filename": original,
                         "label": label.title(),
                         "confidence": round(confidence * 100, 2),
-                        "image_url": url_for("uploaded_image", filename=filename)
+                        "image_data_url": f"data:{image_type};base64,{image_data}"
                     })
                 except FileNotFoundError as exc:
                     if os.path.exists(path):
