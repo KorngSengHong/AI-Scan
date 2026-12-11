@@ -13,6 +13,7 @@ TRAIN_DIR = os.path.join(PROJECT_DIR, "dataset", "train")
 TEST_DIR = os.path.join(PROJECT_DIR, "dataset", "test")
 MODELS_DIR = os.path.join(PROJECT_DIR, "models")
 MODEL_PATH = os.path.join(MODELS_DIR, "cat_coffee_model.keras")
+ONNX_MODEL_PATH = os.path.join(MODELS_DIR, "cat_coffee_model.onnx")
 LABELS_PATH = os.path.join(MODELS_DIR, "labels.json")
 TRAINING_HISTORY_PATH = os.path.join(MODELS_DIR, "training_history.json")
 
@@ -52,6 +53,26 @@ def validate_dataset():
         raise FileNotFoundError(
             "The dataset is incomplete.\n- " + "\n- ".join(problems)
         )
+
+
+def export_onnx_model(model):
+    import tf2onnx
+
+    input_signature = [
+        tf.TensorSpec([None, IMAGE_SIZE[0], IMAGE_SIZE[1], 3], tf.float32, name="images")
+    ]
+
+    @tf.function(input_signature=input_signature)
+    def serving_function(images):
+        return {"probabilities": model(images, training=False)}
+
+    tf2onnx.convert.from_function(
+        serving_function,
+        input_signature=input_signature,
+        opset=15,
+        output_path=ONNX_MODEL_PATH
+    )
+
 
 def main():
     validate_dataset()
@@ -122,6 +143,7 @@ def main():
 
     test_metrics = model.evaluate(test_data, return_dict=True)
     model.save(MODEL_PATH)
+    export_onnx_model(model)
     epoch_metrics = []
     for index, loss in enumerate(training_history.history["loss"]):
         epoch_metrics.append({
@@ -154,6 +176,7 @@ def main():
 
     print(f"Test accuracy: {training_report['test_accuracy'] * 100:.2f}%")
     print(f"Saved {MODEL_PATH}")
+    print(f"Saved {ONNX_MODEL_PATH}")
     print(f"Saved {TRAINING_HISTORY_PATH}")
 
 if __name__ == "__main__":

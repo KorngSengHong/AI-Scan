@@ -6,6 +6,8 @@ uploads/*
 !uploads/.gitkeep
 models/*
 !models/.gitkeep
+!models/cat_coffee_model.onnx
+!models/labels.json
 predictions.db
 dataset/**/*.bmp
 dataset/**/*.gif

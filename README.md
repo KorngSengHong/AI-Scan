@@ -4,7 +4,7 @@ A beginner-friendly CNN project that scans photos and classifies them into **cat
 
 ## Requirements
 - Windows 10/11
-- Python 3.11 recommended for TensorFlow compatibility
+- Python 3.12 recommended for TensorFlow and ONNX conversion compatibility
 - VS Code
 - SQLite prediction history is included and works without installing a database server.
 
@@ -34,9 +34,11 @@ Suggested starter target: 200-500 training images and 50-100 test images per cla
 
 ## Train
 ```powershell
+pip install -r requirements-train.txt
 python train.py
 ```
-The training script creates `models/cat_coffee_model.keras` and `models/labels.json`.
+The training script creates `models/cat_coffee_model.keras`, the deployable
+`models/cat_coffee_model.onnx`, and `models/labels.json`.
 It also saves per-epoch and test-set metrics to `models/training_history.json`.
 The local web page displays dataset counts, sample training images, and the latest saved metrics.
 
@@ -52,7 +54,7 @@ Connect this repository to Vercel and use the repository root as the project roo
 
 Vercel's filesystem is temporary and only `/tmp` is writable. The app stores uploads and SQLite prediction history under `/tmp/ai-scan` when running there, so those files are not durable across deployments or instances. Set `AI_SCAN_DATA_DIR` to change the runtime data directory.
 
-The trained model and labels are excluded from Git. Scanning requires `models/cat_coffee_model.keras` and `models/labels.json` to be available in the deployed app; the source-only repository does not include them.
+The deployed app uses ONNX Runtime for inference; TensorFlow and the ONNX converter are needed only to train or export a model locally. The ONNX model and labels are included in this repository.
 
 ## Notes
 - This model only predicts cat or coffee. Other image types will still be assigned one of those classes, so only use cat/coffee test images.

@@ -1,6 +1,4 @@
-tensorflow
+flask
 numpy
 pillow
-flask
-matplotlib
-scikit-learn
+onnxruntime==1.32.0
