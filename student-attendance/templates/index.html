@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Mark attendance · Classroom{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">CLASSROOM</p><h1>Daily attendance</h1></div>
+  <a class="button secondary" href="{{ url_for('history', date=selected_date) }}">View records</a>
+</div>
+<section class="card">
+  <form class="date-form" method="get">
+    <label for="date">Attendance date</label>
+    <input id="date" name="date" type="date" value="{{ selected_date }}" required>
+    <button class="secondary" type="submit">Choose date</button>
+  </form>
+</section>
+<section class="card">
+  <div class="section-title"><div><p class="eyebrow">ROSTER</p><h2>Mark students</h2></div><span class="muted">{{ students|length }} students</span></div>
+  {% if students %}
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Class</th><th>Attendance</th></tr></thead>
+        <tbody>
+        {% for student in students %}
+        <tr>
+          <td>{{ student.name }}</td>
+          <td>{{ student.class_name }}</td>
+          <td>
+            <select name="status_{{ student.id }}" aria-label="Attendance for {{ student.name }}" required>
+              <option value="present" {% if statuses.get(student.id|string) == 'present' %}selected{% endif %}>Present</option>
+              <option value="absent" {% if statuses.get(student.id|string) == 'absent' %}selected{% endif %}>Absent</option>
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button class="primary" type="submit">Save attendance</button>
+  </form>
+  {% else %}
+  <p class="empty">There are no students yet. Add your first student below.</p>
+  {% endif %}
+</section>
+<section class="card">
+  <p class="eyebrow">ROSTER SETUP</p>
+  <h2>Add a student</h2>
+  <form class="student-form" method="post" action="{{ url_for('create_student') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" maxlength="100" required></label>
+    <label>Class <input name="class_name" maxlength="60" placeholder="e.g. Grade 5A" required></label>
+    <button class="primary" type="submit">Add student</button>
+  </form>
+</section>
+{% endblock %}

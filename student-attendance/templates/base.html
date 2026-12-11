@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Attendance{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.get('authenticated') %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">Classroom <span>Attendance</span></a>
+    <nav>
+      <a href="{{ url_for('index') }}">Mark attendance</a>
+      <a href="{{ url_for('history') }}">History</a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="page">
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

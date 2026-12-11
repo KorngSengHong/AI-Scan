@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Attendance history · Classroom{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">RECORDS</p><h1>Attendance history</h1></div>
+  <a class="button secondary" href="{{ url_for('export_csv', date=selected_date) }}">Export CSV</a>
+</div>
+<section class="card">
+  <form class="date-form" method="get">
+    <label for="date">Attendance date</label>
+    <input id="date" name="date" type="date" value="{{ selected_date }}" required>
+    <button class="secondary" type="submit">Show records</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Class</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.name }}</td>
+        <td>{{ record.class_name }}</td>
+        <td><span class="status {{ record.status|replace(' ', '-') }}">{{ record.status|title }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="empty">No students have been added.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
