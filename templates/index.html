@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Scan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css') }}">
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="/" aria-label="AI Scan home"><span>AI</span> Scan</a>
+      <div class="nav-links">
+        <a class="nav-link active" href="/">Photo scanner</a>
+        <a class="nav-link" href="/history">Prediction history</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> LOCAL VISION STUDIO</p>
+        <h1>One camera.<br><span>Two possibilities.</span></h1>
+        <p class="muted">Capture a photo and let your local AI model identify a cat or coffee.</p>
+      </div>
+      <div class="hero-note">
+        <span class="hero-note-icon">AI</span>
+        <div><strong>Private by design</strong><span>Photos are processed locally</span></div>
+      </div>
+    </section>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    <section class="panel">
+      <form id="scan-form" method="post" enctype="multipart/form-data">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CAMERA SCAN</p>
+            <h2>Capture your photos</h2>
+          </div>
+          <span class="muted">Up to 10 photos · 8 MB total</span>
+        </div>
+        <div class="camera-stage">
+          <div id="camera-placeholder" class="camera-placeholder">
+            <span class="placeholder-icon">◉</span>
+            <strong>Your camera preview will appear here</strong>
+            <span>Start the camera and allow access when prompted.</span>
+          </div>
+          <video id="camera-preview" class="camera-preview hidden" autoplay playsinline muted aria-label="Live camera preview"></video>
+        </div>
+        <canvas id="capture-canvas" hidden></canvas>
+        <p id="camera-status" class="camera-status" role="status">Camera is off</p>
+        <div class="camera-actions">
+          <button id="start-camera" type="button">Start camera</button>
+          <button id="capture-photo" class="button-secondary" type="button" disabled>Capture photo</button>
+          <button id="stop-camera" class="button-tertiary" type="button" disabled>Stop camera</button>
+        </div>
+        <input id="images" name="images" type="file" accept="image/jpeg" multiple hidden>
+        <div class="capture-toolbar">
+          <span id="file-name" class="file-name" aria-live="polite">No photos captured</span>
+          <button id="clear-photos" class="clear-button" type="button" hidden>Clear all</button>
+        </div>
+        <div id="preview-container" class="image-gallery hidden" aria-live="polite"></div>
+        <button id="submit-button" class="scan-button" type="submit" disabled>Scan photos <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    {% if results %}
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SCAN COMPLETE</p>
+          <h2>Results <span class="result-count">{{ results|length }}</span></h2>
+        </div>
+        <span class="muted">Model predictions and confidence</span>
+      </div>
+      <div class="image-gallery scan-results">
+        {% for result in results %}
+        <figure class="scan-result">
+          <img src="{{ result.image_url }}" alt="Scanned photo: {{ result.filename }}">
+          <figcaption>
+            <strong>{{ result.label }}</strong><br>
+            <span>{{ result.filename }}</span><br>
+            <span>Model confidence: {{ result.confidence }}%</span>
+            <div class="meter"><span style="width: {{ result.confidence }}%"></span></div>
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      <small class="muted">Confidence is an estimate, not a guarantee.</small>
+    </section>
+    {% endif %}
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LOCAL DATASET</p>
+          <h2>Training data</h2>
+        </div>
+        <span class="muted">Read from the local dataset folders</span>
+      </div>
+      <div class="dataset-grid">
+        {% for item in dataset_summary %}
+        <article class="dataset-stat">
+          <span>{{ item.split|title }} · {{ item.class_name|title }}</span>
+          <strong>{{ item.count }}</strong>
+          <small>image{{ '' if item.count == 1 else 's' }}</small>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="dataset-location muted">Folder: <code>dataset/train</code> and <code>dataset/test</code></p>
+    </section>
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ON YOUR COMPUTER</p>
+          <h2>Training image samples</h2>
+        </div>
+        <span class="muted">Local files in <code>dataset/train</code></span>
+      </div>
+      {% if training_gallery %}
+      <div class="image-gallery">
+        {% for image in training_gallery %}
+        <figure>
+          <img
+            src="{{ url_for('dataset_image', split='train', class_name=image.class_name, filename=image.filename) }}"
+            alt="{{ image.class_name|title }} training sample"
+            loading="lazy"
+          >
+          <figcaption>{{ image.class_name|title }} · {{ image.filename }}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No supported training images found. Add images under <code>dataset/train/cat</code> and <code>dataset/train/coffee</code>.</p>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LATEST TRAINING RUN</p>
+          <h2>Model metrics</h2>
+        </div>
+        {% if training_metrics %}<span class="muted">{{ training_metrics.trained_at }}</span>{% endif %}
+      </div>
+      {% if training_metrics %}
+      <div class="metrics-grid">
+        <article class="metric-card">
+          <span>Test accuracy</span>
+          <strong>{{ '%.2f'|format(training_metrics.test_accuracy * 100) }}%</strong>
+        </article>
+        <article class="metric-card">
+          <span>Test loss</span>
+          <strong>{{ '%.4f'|format(training_metrics.test_loss) }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Epochs completed</span>
+          <strong>{{ training_metrics.epochs_completed }}</strong>
+        </article>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Epoch</th><th>Train accuracy</th><th>Validation accuracy</th><th>Train loss</th><th>Validation loss</th></tr></thead>
+          <tbody>
+            {% for epoch in training_metrics.epochs %}
+            <tr>
+              <td>{{ epoch.epoch }}</td>
+              <td>{{ '%.2f'|format(epoch.accuracy * 100) }}%</td>
+              <td>{{ '%.2f'|format(epoch.validation_accuracy * 100) }}%</td>
+              <td>{{ '%.4f'|format(epoch.loss) }}</td>
+              <td>{{ '%.4f'|format(epoch.validation_loss) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">No training metrics saved yet. Run <code>python train.py</code> to train the model and create the local report.</p>
+      {% endif %}
+    </section>
+    <p class="footnote">This model is trained only for cat and coffee images.</p>
+  </main>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

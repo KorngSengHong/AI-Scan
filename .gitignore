@@ -1,0 +1,15 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+uploads/*
+!uploads/.gitkeep
+models/*
+!models/.gitkeep
+predictions.db
+dataset/**/*.bmp
+dataset/**/*.gif
+dataset/**/*.jpeg
+dataset/**/*.jpg
+dataset/**/*.png
+dataset/**/*.webp

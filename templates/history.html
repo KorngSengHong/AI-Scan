@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediction History · AI Scan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css') }}">
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="AI Scan home"><span>AI</span> Scan</a>
+    <div class="nav-links">
+      <a class="nav-link" href="/">Photo scanner</a>
+      <a class="nav-link active" href="/history">Prediction history</a>
+    </div>
+  </div>
+</nav>
+<main class="container">
+  <section class="hero history-hero">
+    <div>
+      <p class="eyebrow"><span class="status-dot"></span> YOUR ACTIVITY</p>
+      <h1>Prediction history</h1>
+      <p class="muted">A local record of your latest photo scans.</p>
+    </div>
+    <a class="history-action" href="/">Scan new photos <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="panel table-wrap">
+    {% if predictions %}
+    <table><thead><tr><th>Photo</th><th>Image file</th><th>Prediction</th><th>Confidence</th><th>Date</th></tr></thead>
+    <tbody>{% for item in predictions %}
+    <tr>
+      <td>
+        {% if item.image_url %}
+        <a class="history-thumbnail-link" href="{{ item.image_url }}" target="_blank" rel="noopener">
+          <img class="history-thumbnail" src="{{ item.image_url }}" alt="Scanned image predicted as {{ item.predicted_class.title() }}">
+        </a>
+        {% else %}
+        <span class="history-thumbnail-missing">Unavailable</span>
+        {% endif %}
+      </td>
+      <td class="history-filename">{{ item.filename }}</td>
+      <td><span class="prediction-tag">{{ item.predicted_class.title() }}</span></td>
+      <td>{{ '%.2f'|format(item.confidence * 100) }}%</td>
+      <td>{{ item.created_at }}</td>
+    </tr>
+    {% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><span class="placeholder-icon">◉</span><strong>No scans yet</strong><p class="muted">Your photo predictions will appear here after your first scan.</p><a class="history-action" href="/">Start scanning <span aria-hidden="true">→</span></a></div>{% endif %}
+  </section>
+</main>
+</body></html>
