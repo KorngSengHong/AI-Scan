@@ -50,7 +50,7 @@ Open http://127.0.0.1:5000
 Allow camera access, capture up to 10 photos, then select **AI Scan Photos** to classify them as cat or coffee. The 8 MB upload limit applies to the whole batch.
 
 ## Deploy to Vercel
-Connect this repository to Vercel and use the repository root as the project root (the folder containing `app.py` and `requirements.txt`). Vercel can detect the Flask app from these files.
+Connect this repository to Vercel and use the repository root as the project root (the folder containing `app.py`, `api/index.py`, and `requirements.txt`). The included `vercel.json` routes requests to the Flask app.
 
 Vercel's filesystem is temporary and only `/tmp` is writable. The app stores uploads and SQLite prediction history under `/tmp/ai-scan` when running there, so those files are not durable across deployments or instances. Set `AI_SCAN_DATA_DIR` to change the runtime data directory.
 
